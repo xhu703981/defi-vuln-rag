@@ -321,11 +321,12 @@ def _src_excerpt_for_ctx(ctx):
                 break
     return '\n\n'.join(parts)[:4000]
 
-def retrieve_refs(ctx, src='', query_id=None, k=5, chain=None):
+def retrieve_refs(ctx, src='', query_id=None, k=5, chain=None, exclude_ids=None):
     '''Jev picks which historical paradigms are transferable to this victim. Returns top-k
     [{id, category, subclass, paradigm, score, why}], excluding query_id.'''
     cat = load_catalogue()
-    cands = [c for c in cat if c['id'] != query_id]
+    _excl = set(exclude_ids or ())
+    cands = [c for c in cat if c['id'] != query_id and c['id'] not in _excl]
     if chain:
         same = [c for c in cands if c['chain'] == chain]
         cands = same or cands
